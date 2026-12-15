@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+2
+<html lang="en">
+3
+<head>
+4
+<meta charset="UTF-8">
+5
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+6
+<title>Twixl's Basketball Game</title>
+7
+<meta name="claude:search" content="Twixl's Basketball Game is a 3D blocky ragdoll basketball game that plays in the browser. Pick 1v1 half court, 2v2 or 3v3 full court, versus bots or a friend on the same keyboard. 1v1 uses a behind-the-baseline camera and team games use a side broadcast camera. Similar to Soccer Random or Roblox-style sports games.">
+8
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
+9
+<link rel="stylesheet" href="style.css">
+10
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+11
+</head>
+12
+<body>
+13
+<div id="gc"></div>
+14
+<div id="hud">
+15
+  <div style="display:flex;gap:8px"><button id="bmenu" class="pill">☰ Menu</button><button id="blk" class="pill">🎒 Locker</button></div>
+16
+  <div id="sb">
+17
+    <div class="tb" id="tbl"><small id="bn">BLUE</small><b id="sbl">0</b></div>
+18
+    <div id="tm"><i id="tmode">BASKETBALL</i><span id="tt">03:00</span></div>
+19
+    <div class="tb" id="trd"><b id="srd">0</b><small id="rn">RED</small></div>
+20
+  </div>
+21
+  <button id="bsnd" class="pill">🔊 SFX</button>
+22
+</div>
+23
+<div id="ban">SCORE!</div>
+24
+
+25
+<div id="menu" class="hm">
+26
+  <div class="tabs"><button class="tab on">Main</button><button class="tab" id="tabsk" disabled title="Coming soon">&#128274; Skill Tree</button><button class="tab" id="tabst">Stats</button></div>
+27
+  <div id="ttl">Twixl's Basketball Game</div>
+28
+  <div id="crchip"><span class="coin">C</span><b id="cr">3</b></div>
+29
+  <div id="mbtns"><button class="mini" id="msnd">&#128266;</button><button class="mini" id="mfs">&#9974;</button></div>
+30
+  <div id="pnw"><div style="display:flex;gap:6px"><input id="pname" maxlength="12" placeholder="Player Name" value="Player" spellcheck="false"><button class="mini" id="rnd" title="Random name">&#127922;</button></div><div id="lvl"><b id="lvn">LVL 1</b><div><i id="lvb"></i></div></div></div>
+31
+  <div id="cust"><div class="crow"><span>HAIR</span><button id="hp">&#9664;</button><em id="hv"></em><button id="hn">&#9654;</button></div><div class="crow"><span>SKIN</span><button id="sp">&#9664;</button><em id="sv" class="sw"></em><button id="sn">&#9654;</button></div></div>
+32
+  <div id="info"></div>
+33
+  <div class="ctl">WASD move &middot; SHIFT sprint &middot; hold E shoot &middot; F steal &middot; 1/2 pass &middot; Z X C V dribble moves &middot; TAB switch player &middot; R flop &middot; ENTER = Ready</div>
+34
+  <div class="bar">
+35
+    <div class="dd" id="d_gm"><button class="dbtn"><span></span><i>&#9660;</i></button><div class="dmenu hidden"></div></div>
+36
+    <div class="dd" id="d_bs"><button class="dbtn"><span></span><i>&#9660;</i></button><div class="dmenu hidden"></div></div>
+37
+    <div class="dd" id="d_jt"><button class="dbtn"><span></span><i>&#9660;</i></button><div class="dmenu hidden"></div></div>
+38
+    <button id="bstart" class="dbtn rdy">Ready</button>
+39
+  </div>
+40
+  <button id="bmlock" class="hidden"></button>
+41
+</div>
+42
+<div id="stats" class="ov hidden"><div class="card" style="max-width:420px"><div class="logo"><h1 style="font-size:30px">STATS</h1></div><div id="stl" style="display:flex;flex-direction:column;gap:8px;font-size:16px"></div><button id="bstc" class="play" style="margin-top:14px">Close</button></div></div>
+43
+
+44
+<div id="over" class="ov hidden"><div class="card" style="text-align:center;max-width:440px">
+45
+  <div class="logo"><p>FULL TIME</p></div>
+46
+  <div id="win" class="logo"><h1 style="font-size:40px">BLUE WINS!</h1></div>
+47
+  <div id="fin" style="font-size:28px;font-weight:900;margin:10px 0 18px">0 - 0</div>
+48
+  <button id="bagain" class="play" style="margin-bottom:10px">🔄 Play Again</button>
+49
+  <button id="bmenu2" class="opt" style="width:100%;padding:12px">☰ Menu</button>
+50
+</div></div>
+51
+
+52
+<div id="stam" class="hidden"><span>STAMINA</span><div><b id="sf"></b></div></div><div id="meter" class="hidden"><i></i><b id="mf"></b></div><div id="slots"></div>
+53
+<div id="lock" class="ov hidden"><div class="card" style="width:min(820px,96vw)">
+54
+  <div class="logo"><h1 style="font-size:34px">LOCKER &amp; SKILLS</h1><p id="spl"></p></div>
+55
+  <div class="sg" style="margin-bottom:12px"><span>LOCKER: DRIBBLE MOVE SLOTS</span><div class="row" id="slotsel"></div></div>
+56
+  <div class="grid" id="tree"></div>
+57
+  <p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Earn credits by scoring (1 for a basket, 2 for a three) and 3 for each win. Spend them on dribble moves, accuracy and layups.</p>
+58
+  <button id="blockclose" class="play">Done</button>
+59
+</div></div>
+60
+<div id="tc">
+61
+  <div id="jz"><div id="jk"></div></div>
+62
+  <div id="tbn">
+63
+    <button class="tbtn" id="t1">⚡<br>SPRINT</button><button class="tbtn" id="t2">🏀<br>SHOOT</button>
+64
+    <button class="tbtn" id="t3">✋<br>STEAL</button><button class="tbtn" id="t4">➡️<br>PASS</button>
+65
+  </div>
+66
+</div>
+67
+
+68
+<script src="js/constants.js"></script>
+69
+<script src="js/audio.js"></script>
+70
+<script src="js/textures.js"></script>
+71
+<script src="js/player.js"></script>
+72
+<script src="js/game.js"></script>
+73
+<script src="js/main.js"></script>
+74
+</body>
+75
+</html>
+76
